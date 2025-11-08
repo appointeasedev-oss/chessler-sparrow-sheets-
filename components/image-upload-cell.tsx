@@ -4,7 +4,7 @@ import type React from "react"
 
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
-import { Upload } from "lucide-react"
+import { Upload, X } from "lucide-react"
 
 interface ImageUploadCellProps {
   supabase: any
@@ -24,6 +24,7 @@ export default function ImageUploadCell({
   onUploadSuccess,
 }: ImageUploadCellProps) {
   const [uploading, setUploading] = useState(false)
+  const [removing, setRemoving] = useState(false)
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -68,17 +69,60 @@ export default function ImageUploadCell({
     }
   }
 
+  const handleRemoveImage = async () => {
+    if (!confirm("Are you sure you want to remove this image?")) {
+      return
+    }
+
+    try {
+      setRemoving(true)
+
+      // Update the table to remove image URL
+      const { error: updateError } = await supabase
+        .from(tableName)
+        .update({ [columnName]: null })
+        .eq("id", rowId)
+
+      if (updateError) {
+        console.error("Update error:", updateError)
+        alert("Failed to remove image")
+        return
+      }
+
+      onUploadSuccess()
+    } catch (error) {
+      console.error("Error:", error)
+      alert("Error removing image")
+    } finally {
+      setRemoving(false)
+    }
+  }
+
   return (
     <div className="flex items-center gap-2">
       {currentValue ? (
-        <a
-          href={currentValue}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-blue-600 hover:text-blue-800 underline text-sm truncate max-w-xs"
-        >
-          View Image
-        </a>
+        <>
+          <a
+            href={currentValue}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-600 hover:text-blue-800 underline text-sm truncate max-w-xs"
+          >
+            View Image
+          </a>
+          <Button
+            onClick={(e) => {
+              e.stopPropagation()
+              handleRemoveImage()
+            }}
+            size="sm"
+            variant="outline"
+            disabled={removing}
+            className="text-red-600 border-red-200 hover:bg-red-50 hover:border-red-300"
+          >
+            <X className="w-4 h-4" />
+          </Button>
+        </>
       ) : (
         <span className="text-gray-500 text-sm">No image</span>
       )}

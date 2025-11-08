@@ -8,17 +8,7 @@ import TableSelector from "@/components/table-selector"
 import SpreadsheetGrid from "@/components/spreadsheet-grid"
 import Image from "next/image"
 
-const TABLES = [
-  "about",
-  "achievements",
-  "channels",
-  "events",
-  "gallery",
-  "responses",
-  "sponsors",
-  "timeline",
-  "tutorials",
-]
+const TABLES = ["achievements", "channels", "events", "gallery", "responses", "sponsors", "timeline", "tutorials"]
 
 const SUPABASE_URL = "https://olcojkaokbyrbqjueboo.supabase.co"
 const SUPABASE_ANON_KEY =
@@ -27,7 +17,7 @@ const SUPABASE_ANON_KEY =
 export default function Home() {
   const [isUnlocked, setIsUnlocked] = useState(false)
   const [supabase, setSupabase] = useState<any>(null)
-  const [selectedTable, setSelectedTable] = useState("about")
+  const [selectedTable, setSelectedTable] = useState("achievements")
   const [tableData, setTableData] = useState<any[]>([])
   const [columns, setColumns] = useState<string[]>([])
   const [loading, setLoading] = useState(true)
